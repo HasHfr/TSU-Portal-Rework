@@ -1,2 +1,68 @@
-# TSU-Portal-Rework
-Rework and Design improvement over old outdated TSU site.
+# TSU Portal Rework
+
+A full redesign of the TSU student portal (uni.tsu.ge), shipped as one Violentmonkey userscript.
+
+## Install
+
+1. Install [Violentmonkey](https://violentmonkey.github.io/).
+2. Run `npm start` and open http://127.0.0.1:8791/tsu-portal.user.js. Violentmonkey shows its install page.
+   Or create a new script in Violentmonkey and paste in `dist/tsu-portal.user.js`.
+3. Open https://uni.tsu.ge.
+
+## How it works
+
+- At `document-start` the script stops the old Angular app and draws its own pages from the same `/api` calls.
+- The sign-in form is still the portal's own, only restyled. The script never handles passwords.
+- Anything that changes data on the server (choosing courses, sending mail, editing the profile) opens in the classic portal. A button there brings you back.
+- Tasks, target grades, the copy of what you last saw, alert settings, archived notices and the look are stored in Violentmonkey, on this computer only.
+- Portal data is cached in the browser and cleared on sign-out or when the session expires. Profile details and message text are never written to disk.
+
+## Work on it
+
+| Command | What it does |
+|---|---|
+| `npm install` | Gets the build tools |
+| `npm run build` | Writes `dist/tsu-portal.user.js` |
+| `npm test` | Builds, then runs logic and browser tests against an imitation portal with invented data |
+| `npm run preview -- <folder>` | Saves a screenshot of every page |
+
+Raise `version` in `package.json` before each release. The API is documented in `docs/portal-map.md`.
+
+| File | Contents |
+|---|---|
+| `src/boot.js` | Taking over the page, sign-in styling, classic mode |
+| `src/queries.js` | Every portal call and how its data is cleaned up |
+| `src/domain.js` | Scores, timetable, holidays, exam season, calendar export |
+| `src/changes.js` | Compares portal data with a saved copy, and decides which reminders are due. No browser needed |
+| `src/picture.js` | Draws the weekly timetable as a PNG for a phone |
+| `src/describe.js` | Puts changes and reminders into words |
+| `src/watch.js`, `src/alerts.jsx` | The saved copies, the background check and the alert switches |
+| `src/pages/` | One file per page |
+| `src/look.js` | The chosen colour and animation level, and every shade made from them |
+| `src/archive.jsx` | What counts as outdated, and the folds it goes into |
+| `src/sky.jsx`, `src/heavens.js` | The header scene: Tbilisi's sun, moon and season in the chosen colour |
+| `src/motion.jsx`, `src/router.jsx` | Page transitions, counting numbers, sliding switches |
+| `src/i18n.js` | All text, Georgian and English |
+
+Colour and animation are set in the menu under the photo and saved in Violentmonkey. Animation starts as minimal when the system asks for reduced motion, and the scene pauses when it is off screen.
+
+### Timetable picture
+
+Schedule, "Save as picture" downloads a PNG with every class of the regular week. "Week grid" puts the days side by side against the hours and labels free time of 30 minutes or more; it comes as 9:16 (1440 by 2560) or 16:9 (2560 by 1440). "Cards" lists the days one under another in larger text. It uses the chosen colour and theme, is drawn in the browser, and has no student name on it. Exams and holidays are not included.
+
+### What changed and alerts
+
+- Today lists new marks, exam changes, class changes and new materials since you last pressed "Mark as seen". The first run only saves a copy. Opening a course marks its scores as seen.
+- A class or exam counts as removed only when two checks in a row, at least two minutes apart, don't find it. The portal sometimes returns nothing when it fails.
+- Alerts are off until you turn them on in the menu. They use the browser's own notifications, so the browser asks for permission once.
+- While any portal tab is open, one tab checks about every 10 minutes. It holds a browser lock (Web Locks), and when it closes another tab takes over. What was alerted is saved before the alert is shown, so an alert can't repeat.
+- For mail only the unread count is read. If you read one message and another arrives between two checks, the count stays the same and there is no alert.
+- Class reminders come 15 minutes before the start. Exam reminders come the day before, from 09:00, or later if no tab was open then.
+
+### Exam season
+
+Schedule, Exams lists every current course by exam date. "Prepare first" is the course with the most points still needed for the days left (`points / (days + 3)`). Courses you still have to pass come before targets, and courses whose final can't be sat or can't lead to a pass are skipped. The countdown on Today starts three weeks before the finals date the portal gives.
+
+News older than 30 days, past exams, closed services and settled bills move into archive folds. This only changes what this script shows, never the portal.
+
+Fonts: FiraGO and Noto Serif Georgian, both under the SIL Open Font License.

@@ -1,0 +1,21 @@
+{
+  "name": "tsu-portal-rework",
+  "version": "2.4.1",
+  "private": true,
+  "type": "module",
+  "description": "A full redesign of the TSU student portal (uni.tsu.ge), shipped as a Violentmonkey userscript.",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node serve.mjs",
+    "test": "node build.mjs && node --test test/*.test.mjs",
+    "preview": "node test/preview.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/noto-serif-georgian": "^5.3.2",
+    "@fontsource/firago": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "lucide-preact": "^1.96.0",
+    "playwright-core": "^1.66.1",
+    "preact": "^11.3.0"
+  }
+}

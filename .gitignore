@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+
+# Screenshots from npm run preview, and pictures saved while testing
+preview/
+preview-*/
+screenshots/
+/*.png
+
+# Local settings and secrets
+.env*
+.claude/
+*.log

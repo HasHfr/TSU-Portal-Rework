@@ -1,0 +1,30 @@
+/* Restyles the portal's own sign-in form. Its behaviour is untouched. */
+@font-face { font-family: "TSU Go"; src: url("./fonts/firago-400.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "TSU Go"; src: url("./fonts/firago-600.woff2") format("woff2"); font-weight: 600; }
+html.tp-login app-nav-menu { visibility: hidden !important; }
+html.tp-login .login-background { background-position: 30% 60% !important; justify-content: flex-start; }
+html.tp-login .form-holder { flex: 0 0 min(480px, 100%) !important; width: min(480px, 100%) !important; max-width: 480px; min-height: 100vh; padding: 48px !important; background: linear-gradient(oklch(0.36 calc(0.11 * var(--tc)) var(--td)), oklch(0.43 calc(0.12 * var(--tc)) var(--td)) 55%, oklch(0.52 calc(0.12 * var(--tc)) var(--td))) !important; align-items: stretch !important; }
+html.tp-login .form-wrapper { width: 100% !important; max-width: none !important; height: auto !important; min-height: 0 !important; padding: 0 !important; margin: auto 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; backdrop-filter: none !important; }
+html.tp-login .form-wrapper::before, html.tp-login .form-wrapper::after, html.tp-login .form-holder::before { display: none !important; }
+html.tp-login .form-wrapper, html.tp-login .form-wrapper * { font-family: "TSU Go", "Noto Sans Georgian", system-ui, sans-serif !important; text-transform: none !important; }
+html.tp-login .form-label, html.tp-login .form-check-label { color: #e8f1fa !important; font-size: 16px !important; }
+html.tp-login .login-input { min-height: 48px; padding: 8px 14px !important; border: 1px solid transparent !important; border-radius: 12px !important; background: #fff !important; color: #14241f !important; font-size: 16px !important; }
+html.tp-login .login-input:focus-visible, html.tp-login button:focus-visible, html.tp-login .form-check-input:focus-visible { outline: 3px solid #f5b83d !important; outline-offset: 2px; box-shadow: none !important; }
+html.tp-login .form-check { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; }
+html.tp-login .form-check-input { flex: none; width: 22px !important; height: 22px !important; margin: 0 !important; float: none; }
+html.tp-login .login-button { width: 100%; min-height: 52px; border: 0 !important; border-radius: 12px !important; background: #f7bb3b !important; color: #33240a !important; font-size: 17px !important; font-weight: 600 !important; }
+html.tp-login .login-button:hover { background: #ffcd62 !important; }
+html.tp-login .form-wrapper hr, html.tp-login .form-wrapper .login-wrapper { border: 0 !important; margin: 4px 0; opacity: 0; }
+html.tp-login .form-wrapper .link { min-height: 44px; border: 0; background: none; color: #fff !important; font-size: 16px !important; text-decoration: underline; text-underline-offset: 3px; }
+html.tp-login .lang-button { min-height: 44px; margin-right: 20px; padding: 0 0 6px !important; font-size: 17px !important; color: #fff !important; }
+html.tp-login .lang-button, html.tp-login .lang-button * { border-color: #f7bb3b !important; }
+html.tp-login .invalid-feedback { color: #ffc4b5 !important; font-size: 15px; }
+@media (max-width: 600px) { html.tp-login .form-holder { flex-basis: 100% !important; width: 100% !important; max-width: none; padding: 32px 20px !important; } }
+html.tp-login .login-input { transition: box-shadow 0.2s; }
+html.tp-login .login-input:focus { box-shadow: 0 0 0 4px rgb(247 187 59 / 0.45) !important; }
+html.tp-login .login-button { transition: transform 0.15s, background-color 0.15s; }
+html.tp-login .login-button:active { transform: scale(0.98); }
+  html.tp-login:not([data-motion="minimal"]) .form-holder { animation: tp-slide 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  html.tp-login:not([data-motion="minimal"]) .form-wrapper { animation: tp-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards; }
+@keyframes tp-slide { from { transform: translateX(-60px); opacity: 0; } }
+@keyframes tp-rise { from { transform: translateY(24px); opacity: 0; } }
