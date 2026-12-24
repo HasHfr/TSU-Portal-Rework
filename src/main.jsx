@@ -7,7 +7,9 @@ import { useRoute } from './router.jsx';
 import { Sky } from './sky.jsx';
 import { applyLook, useLook } from './look.js';
 import { startWatch } from './watch.js';
-import { applyTheme } from './shell.jsx';
+import { applyTheme } from './settings.jsx';
+import { Guide, useGuide } from './guide.jsx';
+import { Welcome } from './welcome.jsx';
 import { Today } from './pages/today.jsx';
 import { Schedule } from './pages/schedule.jsx';
 import { Scores } from './pages/scores.jsx';
@@ -31,11 +33,13 @@ function Page() {
 }
 
 function App() {
+  const at = useGuide();
   useLook(); // course colours follow the chosen one, so a change redraws the page
   return (
     <>
       <Sky />
-      <Page />
+      {at === 'welcome' ? <Welcome /> : <Page />}
+      <Guide />
     </>
   );
 }

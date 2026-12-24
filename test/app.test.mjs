@@ -43,6 +43,7 @@ test('app', all, async (suite) => {
         history.pushState(null, '', '/');
       });
       await page.clock.runFor(500);
+      await page.locator('.welcome .link').click(); // a first sign-in starts with the welcome screen
       await page.waitForSelector('.course');
     }),
     it('switches to the classic portal and back', async (go) => {

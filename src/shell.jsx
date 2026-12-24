@@ -1,14 +1,14 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { CalendarDays, GraduationCap, House, Mail, Menu, Search, Target } from 'lucide-preact';
 import { A, go, useRoute } from './router.jsx';
-import { currentUser, read, write } from './store.js';
-import { langId, t } from './i18n.js';
-import { signOut, switchLanguage, useQuery } from './api.js';
+import { currentUser } from './store.js';
+import { t } from './i18n.js';
+import { signOut, useQuery } from './api.js';
 import { courses, imageUrl, programme, unread } from './queries.js';
 import { Classic, Dialog, Unreadable } from './ui.jsx';
-import { Segment, transition } from './motion.jsx';
 import { Alerts } from './alerts.jsx';
-import { COLOURS, facultyColour, hexOf, setLook, useLook } from './look.js';
+import { Settings } from './settings.jsx';
+import { About, guide } from './guide.jsx';
 
 const NAV = [
   ['/', 'today', House],
@@ -25,92 +25,7 @@ const REST = [
 ];
 const TABS = [NAV[0], NAV[1], NAV[2], NAV[4]];
 
-export function applyTheme(mode = read('theme', 'auto')) {
-  if (mode === 'auto') delete document.documentElement.dataset.theme;
-  else document.documentElement.dataset.theme = mode;
-}
-
 const isOn = (route, href) => (href === '/' ? route.path === '/' && !route.query.view : href === '/?view=notices' ? route.query.view === 'notices' : route.path === href);
-
-// Reveals a new look in a circle from where it was picked.
-function reveal(e, update) {
-  const box = e.currentTarget.getBoundingClientRect();
-  const root = document.documentElement.style;
-  root.setProperty('--at-x', (e.clientX || box.left + box.width / 2) + 'px');
-  root.setProperty('--at-y', (e.clientY || box.top + box.height / 2) + 'px');
-  transition(update, 'theme');
-}
-
-function Colours() {
-  const { colour } = useLook();
-  const own = !COLOURS[colour] && colour !== 'faculty';
-  const name = own ? t('colourOwn') : t('colour_' + colour);
-  return (
-    <fieldset>
-      <legend>
-        {t('colour')}: {name}
-      </legend>
-      <div class="colours">
-        {['faculty', ...Object.keys(COLOURS)].map((id) => (
-          <button
-            key={id}
-            type="button"
-            aria-label={t('colour_' + id)}
-            title={t('colour_' + id)}
-            aria-pressed={colour === id}
-            style={{ '--dot': id === 'faculty' ? facultyColour() : COLOURS[id] }}
-            onClick={(e) => reveal(e, () => setLook('colour', id))}
-          />
-        ))}
-        <label class={own ? 'own on' : 'own'} style={own ? { '--dot': colour } : undefined} title={t('colourOwn')}>
-          <input type="color" aria-label={t('colourOwn')} value={hexOf(colour)} onInput={(e) => setLook('colour', e.currentTarget.value)} />
-        </label>
-      </div>
-    </fieldset>
-  );
-}
-
-function Settings() {
-  const { motion } = useLook();
-  const [theme, setTheme] = useState(read('theme', 'auto'));
-  const [failed, setFailed] = useState(null);
-  const lang = langId();
-  return (
-    <div class="settings">
-      <Colours />
-      <fieldset>
-        <legend>{t('language')}</legend>
-        <Segment
-          label={t('language')}
-          value={lang}
-          options={[[1, 'ქართული', { lang: 'ka' }], [2, 'English', { lang: 'en' }]]}
-          onChange={(id) => switchLanguage(id).catch((e) => setFailed(e.message))}
-        />
-      </fieldset>
-      <fieldset>
-        <legend>{t('theme')}</legend>
-        <Segment
-          label={t('theme')}
-          value={theme}
-          options={[['auto', t('themeAuto')], ['light', t('themeLight')], ['dark', t('themeDark')]]}
-          onChange={(id, e) => {
-            write('theme', id);
-            reveal(e, () => {
-              setTheme(id);
-              applyTheme(id);
-            });
-          }}
-        />
-      </fieldset>
-      <fieldset>
-        <legend>{t('motion')}</legend>
-        <Segment label={t('motion')} value={motion} options={[['lively', t('motionLively')], ['minimal', t('motionMinimal')]]} onChange={(id) => setLook('motion', id)} />
-        <small>{t('motionHint')}</small>
-      </fieldset>
-      {failed && <p role="alert">{t(failed === 'offline' ? 'errOffline' : 'errServer')}</p>}
-    </div>
-  );
-}
 
 function MenuDialog({ onClose, route }) {
   const user = currentUser();
@@ -134,6 +49,7 @@ function MenuDialog({ onClose, route }) {
       </ul>
       <Alerts />
       <Settings />
+      <About onClose={onClose} />
       <div class="menu-end">
         <Classic path="/">{t('classic')}</Classic>
         <button type="button" class="btn" onClick={signOut}>
@@ -255,6 +171,7 @@ export function Shell({ title, lede, band, tools, children, cover, relies = [] }
   }, [route.path, route.query.course, route.query.view]);
   useEffect(() => {
     const onKey = (e) => {
+      if (guide.at) return; // the tour or a pop-up is open
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
       if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing)) {
         e.preventDefault();

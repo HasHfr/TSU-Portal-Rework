@@ -42,6 +42,7 @@ const out = await build({
   jsxImportSource: 'preact',
   target: ['chrome120', 'firefox121'],
   charset: 'utf8',
+  define: { __VERSION__: JSON.stringify(version) },
   minify: true,
   legalComments: 'none',
   plugins: [cssText],

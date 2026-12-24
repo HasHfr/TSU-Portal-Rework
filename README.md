@@ -33,7 +33,7 @@ Versions before 2.6.0, and copies installed from `npm start`, may not know this 
 
 `npm start` offers the local build at http://127.0.0.1:8791/tsu-portal.user.js for trying it out before a release.
 
-To release, raise `version` in `package.json`, run `npm test`, and push `main` with the new `dist/tsu-portal.user.js`. Violentmonkey only updates when the version is higher. GitHub can take about five minutes to serve the new file. The API is documented in `docs/portal-map.md`.
+To release, raise `version` in `package.json`, describe the changes in `src/news.js` in both languages, run `npm test`, and push `main` with the new `dist/tsu-portal.user.js`. Violentmonkey only updates when the version is higher. GitHub can take about five minutes to serve the new file. The API is documented in `docs/portal-map.md`.
 
 | File | Contents |
 |---|---|
@@ -46,6 +46,9 @@ To release, raise `version` in `package.json`, run `npm test`, and push `main` w
 | `src/describe.js` | Puts changes and reminders into words |
 | `src/watch.js`, `src/alerts.jsx` | The saved copies, the background check and the alert switches |
 | `src/pages/` | One file per page |
+| `src/welcome.jsx`, `src/guide.jsx` | The welcome screen; the tour, update message, thank-you letter and version status |
+| `src/news.js`, `src/version.js` | What each version changed, and which version is newest |
+| `src/settings.jsx` | Colour, language, theme and animation controls |
 | `src/look.js` | The chosen colour and animation level, and every shade made from them |
 | `src/archive.jsx` | What counts as outdated, and the folds it goes into |
 | `src/sky.jsx`, `src/heavens.js` | The header scene: Tbilisi's sun, moon and season in the chosen colour |
@@ -53,6 +56,13 @@ To release, raise `version` in `package.json`, run `npm test`, and push `main` w
 | `src/i18n.js` | All text, Georgian and English |
 
 Colour and animation are set in the menu under the photo and saved in Violentmonkey. Animation starts as minimal when the system asks for reduced motion, and the scene pauses when it is off screen.
+
+### Welcome, tour and updates
+
+- A new student first chooses language, theme, colour, animation and alerts, then can take a tour with seven stops. Leaving halfway comes back to the same step.
+- After an update, a message lists what changed in every version since the last one seen. It shows once.
+- The bottom of the menu has the version, the tour, the list of changes and the thank-you letter.
+- Opening the menu asks GitHub for the newest version number, at most once an hour. The request has no cookies, referrer or student data, but GitHub sees the IP address, as with any request.
 
 ### Timetable picture
 

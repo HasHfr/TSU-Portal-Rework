@@ -30,6 +30,15 @@ const shots = [
   ['alerts', '/', { click: '.me', alerts: 'granted', settings: alerts }], ['alerts-m', '/', { ...P, height: 1300, click: '.me', alerts: 'granted', settings: alerts }], ['alerts-blocked-m', '/', { ...P, dark: true, lang: 2, click: '.me', alerts: 'denied' }],
   ['home-en', '/', { lang: 2, faculty: 15 }], ['scores-dark', '/card', { dark: true, faculty: 12 }],
 ];
+const F = { fresh: true };
+const W = (step, more) => ({ ...F, settings: { intro: { step } }, ...more });
+shots.push(
+  ['w0', '/', W(0)], ['w0-m', '/', W(0, P)], ['w1', '/', W(1)], ['w1-m', '/', W(1, P)], ['w1-m-en-dark', '/', W(1, { ...P, lang: 2, dark: true })], ['w2-en', '/', W(2, { lang: 2, alerts: 'granted' })], ['w2-m', '/', W(2, P)], ['w3-en', '/', W(3, { lang: 2, now: '2026-12-24T21:00:00', dark: true })], ['w3-m', '/', W(3, P)],
+  ['news', '/', { ...F, settings: { colour: 'teal' } }], ['news-m-en', '/', { ...P, ...F, lang: 2, dark: true, settings: { colour: 'violet' } }],
+  ['thanks', '/', { click: ['.me', '.about-links button:last-child'] }], ['thanks-m-en', '/', { ...P, lang: 2, dark: true, click: ['.me', '.about-links button:last-child'] }],
+  ['about-m', '/', { ...P, height: 1500, click: '.me' }], ['about-new-en', '/', { lang: 2, height: 1300, published: '9.0.0', click: '.me' }],
+  ...[0, 1, 2, 3, 4, 5, 6].flatMap((n) => [['t' + n, '/', { view: true, click: ['.me', '.about-links button:nth-child(2)', ...Array(n).fill('.tour .btn.main')] }], [`t${n}-m`, '/', { ...P, lang: n % 2 ? 1 : 2, dark: n > 3, view: true, click: ['.me', '.about-links button:nth-child(2)', ...Array(n).fill('.tour .btn.main')] }]]),
+);
 const only = process.argv[3]?.split(',');
 const browser = await launch();
 const queue = shots.filter(([n]) => !only || only.includes(n));
@@ -39,8 +48,8 @@ await Promise.all(
     for (let job; (job = queue.shift()); ) {
       const [name, path, opts] = job;
       const { page, context, errors } = await open(browser, path, opts);
-      await page.waitForSelector('main');
-      if (opts?.click) await page.locator(opts.click).first().click();
+      await page.waitForSelector('#tp-root h1');
+      for (const c of [opts?.click ?? []].flat()) await page.locator(c).first().click();
       await page.waitForTimeout(500);
       await page.clock.runFor(1500);
       await page.waitForTimeout(700);
@@ -51,7 +60,7 @@ await Promise.all(
         bad++;
         console.log(name, errors, over > 0 ? `overflows by ${over}px` : '');
       }
-      await page.screenshot({ path: `${out}/${name}.png`, fullPage: true, animations: 'disabled' });
+      await page.screenshot({ path: `${out}/${name}.png`, fullPage: !opts?.view, animations: 'disabled' });
       await context.close();
     }
   }),

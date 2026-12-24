@@ -7,13 +7,16 @@ import { api, user } from './fixtures.mjs';
 
 const candidates = [process.env.CHROME, `${homedir()}/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome`, '/usr/bin/google-chrome-stable', '/usr/bin/chromium'];
 const script = await readFile(new URL('../dist/tsu-portal.user.js', import.meta.url), 'utf8');
+export const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
 const SHELL = `<!doctype html><html lang="en"><head><base href="/"><title>old</title></head><body><app-root>Loading...</app-root>
 <script>window.inlineRan = 1</script><script src="main.js" type="module"></script></body></html>`;
 const OLD_APP = `window.oldAppRan = 1; document.querySelector('app-root').innerHTML = '<p>OLD PORTAL</p>';`;
 
 export const launch = () => chromium.launch({ executablePath: candidates.find((p) => p && existsSync(p)), headless: true });
 
-export async function open(browser, path, { width = 1280, height = 900, now = '2026-12-24T11:40:00', signedIn = true, dark = false, lang = 1, faculty = 14, classic = false, settings = {}, override = {}, late = false, calm = false, alerts = null } = {}) {
+export async function open(browser, path, { width = 1280, height = 900, now = '2026-12-24T11:40:00', signedIn = true, dark = false, lang = 1, faculty = 14, classic = false, settings = {}, override = {}, late = false, calm = false, alerts = null, fresh = false, published = version } = {}) {
+  // Most tests are about a student who has already seen the welcome screen and this version's news.
+  if (!fresh) settings = { intro: { seen: version }, ...settings };
   const context = await browser.newContext({ viewport: { width, height }, timezoneId: 'Asia/Tbilisi', colorScheme: dark ? 'dark' : 'light', reducedMotion: calm ? 'reduce' : 'no-preference', hasTouch: width < 600 });
   context.setDefaultTimeout(8000);
   const calls = [];
@@ -27,6 +30,10 @@ export async function open(browser, path, { width = 1280, height = 900, now = '2
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url());
     if (url.protocol === 'data:' || url.protocol === 'blob:') return route.continue();
+    if (url.host === 'raw.githubusercontent.com') {
+      calls.push('version check');
+      return published ? route.fulfill({ json: { version: published }, headers: { 'access-control-allow-origin': '*' } }) : route.abort();
+    }
     if (url.pathname.startsWith('/api/')) {
       const name = url.pathname.slice(5);
       calls.push(name);
@@ -67,6 +74,10 @@ export async function open(browser, path, { width = 1280, height = 900, now = '2
           close() {}
         };
       }
+      // Violentmonkey's storage is separate, so wiping localStorage must not touch it.
+      Storage.prototype.clear = function () {
+        for (const k of Object.keys(this)) if (!k.startsWith('gm:')) this.removeItem(k);
+      };
       window.GM_getValue = (k, d) => localStorage.getItem('gm:' + k) ?? d;
       window.GM_setValue = (k, v) => localStorage.setItem('gm:' + k, v);
     },
