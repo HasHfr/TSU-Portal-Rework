@@ -32,6 +32,7 @@ Raise `version` in `package.json` before each release. The API is documented in 
 |---|---|
 | `src/boot.js` | Taking over the page, sign-in styling, classic mode |
 | `src/queries.js` | Every portal call and how its data is cleaned up |
+| `src/shape.js` | Checks that a portal answer has the fields and types the pages rely on. No browser needed |
 | `src/domain.js` | Scores, timetable, holidays, exam season, calendar export |
 | `src/changes.js` | Compares portal data with a saved copy, and decides which reminders are due. No browser needed |
 | `src/picture.js` | Draws the weekly timetable as a PNG for a phone |
@@ -58,6 +59,10 @@ Schedule, "Save as picture" downloads a PNG with every class of the regular week
 - While any portal tab is open, one tab checks about every 10 minutes. It holds a browser lock (Web Locks), and when it closes another tab takes over. What was alerted is saved before the alert is shown, so an alert can't repeat.
 - For mail only the unread count is read. If you read one message and another arrives between two checks, the count stays the same and there is no alert.
 - Class reminders come 15 minutes before the start. Exam reminders come the day before, from 09:00, or later if no tab was open then.
+
+### Unexpected portal data
+
+Every read in `src/queries.js` states the shape it relies on. If the portal changes a field, sends another type or sends no list where one belongs, the page says so and links to the matching classic page, and nothing from that answer is shown, saved or alerted. Data saved earlier stays visible with a note. An empty list or an empty field is still a normal answer. The browser console names the field that didn't fit, never its value.
 
 ### Exam season
 

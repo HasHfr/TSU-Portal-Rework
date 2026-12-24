@@ -3,7 +3,7 @@ import { useQuery } from '../api.js';
 import { breakdownOf, courses, exams, fileUrl, materialFile, materials, place, rooms, syllabus, timetable } from '../queries.js';
 import { clock, neededOnFinal, standing } from '../domain.js';
 import { dayName, fmtDate, fmtNum, t } from '../i18n.js';
-import { FileLink, Load, Ruler, useHues } from '../ui.jsx';
+import { Fail, FileLink, Load, Ruler, useHues } from '../ui.jsx';
 import { Count, Segment } from '../motion.jsx';
 import { safeUrl } from '../html.js';
 import { Shell } from '../shell.jsx';
@@ -162,7 +162,7 @@ const ExamList = ({ list, tree }) => (
             {fmtDate(at)}, {clock(at.getHours() * 60 + at.getMinutes())}
           </strong>
           <small>
-            {e.type}, {e.remote || place(tree, e.roomId).short}
+            {[e.type, e.remote || place(tree, e.roomId).short].filter(Boolean).join(', ')}
           </small>
         </li>
       );
@@ -170,23 +170,25 @@ const ExamList = ({ list, tree }) => (
   </ul>
 );
 
-function Detail({ base, at }) {
+function Detail({ base, q }) {
   const lazy = useQuery(base.comps ? null : breakdownOf(base));
   const course = base.comps ? base : { ...base, comps: lazy.data ?? [] };
-  const slots = (useQuery(timetable).data ?? []).filter((s) => s.enrollId === course.id).sort((a, b) => a.day - b.day || a.start - b.start);
-  const ex = (useQuery(exams).data ?? []).filter((e) => e.enrollId === course.id).sort((a, b) => a.at.localeCompare(b.at));
+  const [tq, eq, rq] = [useQuery(timetable), useQuery(exams), useQuery(rooms)];
+  const slots = (tq.data ?? []).filter((s) => s.enrollId === course.id).sort((a, b) => a.day - b.day || a.start - b.start);
+  const ex = (eq.data ?? []).filter((e) => e.enrollId === course.id).sort((a, b) => a.at.localeCompare(b.at));
   const next = ex.filter((e) => new Date(e.at) >= new Date());
   const gone = ex.filter((e) => !next.includes(e)).reverse();
-  const tree = useQuery(rooms).data;
+  const tree = rq.data;
   const hue = useHues()(course.id);
   const [fresh, setFresh] = useState(new Set());
   useEffect(() => {
     // Opening the course counts as having seen its scores.
-    if (base.comps?.length) setFresh(new Set(seeCourse(base, at).map((x) => x.comp)));
+    if (base.comps?.length) setFresh(new Set(seeCourse(base, q.at).map((x) => x.comp)));
   }, [base.id]);
   return (
     <Shell
       title={course.name}
+      relies={[q, tq, eq, rq]}
       cover={{ hue, vt: 'c-' + course.id }}
       lede={[course.lecturers.join(', '), t('creditsN', { n: course.credit }), course.type].filter(Boolean).join('. ')}
       tools={<A class="btn" href="/card">{t('allScores')}</A>}
@@ -204,6 +206,7 @@ function Detail({ base, at }) {
     >
       <div class="split hue" style={{ '--h': hue }}>
         <div>
+          {lazy.error && !lazy.data && <Fail q={lazy} />}
           {course.comps.length > 0 && (
             <section class="panel" aria-labelledby="p-h">
               <h2 id="p-h">{t('parts')}</h2>
@@ -223,7 +226,7 @@ function Detail({ base, at }) {
                       {dayName(s.day)}, {clock(s.start)} – {clock(s.end)}
                     </strong>
                     <small>
-                      {s.type}, {s.remote || place(tree, s.roomId).text}
+                      {[s.type, s.remote || place(tree, s.roomId).text].filter(Boolean).join(', ')}
                     </small>
                     <small>{s.lecturer}</small>
                   </li>
@@ -251,7 +254,7 @@ function Detail({ base, at }) {
 export function Course({ id }) {
   const q = useQuery(courses);
   const course = q.data?.find((c) => String(c.id) === String(id));
-  if (course) return <Detail key={course.id} base={course} at={q.at} />;
+  if (course) return <Detail key={course.id} base={course} q={q} />;
   return (
     <Shell title={t('scores')}>
       <Load q={q}>

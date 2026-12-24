@@ -4,7 +4,7 @@ import { t, fmtNum, has } from './i18n.js';
 import { standing } from './domain.js';
 import { openClassic } from './boot.js';
 import { useQuery } from './api.js';
-import { courses, fileUrl, timetable } from './queries.js';
+import { about, courses, fileUrl, timetable } from './queries.js';
 import { still } from './motion.jsx';
 import { courseHues, look } from './look.js';
 
@@ -66,6 +66,41 @@ export const FileLink = ({ id, name }) => (
   </a>
 );
 
+// What to say when a query failed and there is nothing older to show.
+export function Fail({ q }) {
+  const odd = q.error.message === 'shape';
+  return (
+    <div class="fail" role="alert">
+      <p>{t(odd ? 'errShape' : q.error.message === 'offline' ? 'errOffline' : 'errServer')}</p>
+      <div class="row">
+        {odd && <Classic path={about(q.key).path} class="btn main" />}
+        <button type="button" class="btn" onClick={q.refresh}>
+          {t('retry')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// For data a page uses without a <Load> of its own: names what can't be trusted
+// here, so a missing class or exam isn't taken for "there is none".
+export function Unreadable({ of }) {
+  const odd = of.filter((q) => q?.error?.message === 'shape');
+  if (!odd.length) return null;
+  const names = [...new Set(odd.map((q) => t(about(q.key).name)))].join(', ');
+  return (
+    <div class="fail unreadable" role="alert">
+      <p>{t('unreadable', { list: names })}</p>
+      <div class="row">
+        <Classic path={about(odd[0].key).path} class="btn main" />
+        <button type="button" class="btn" onClick={() => odd.forEach((q) => q.refresh())}>
+          {t('retry')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 // One place for loading, failure and "failed but we have older data".
 export function Load({ q, children, rows = 3 }) {
   if (q.loading)
@@ -77,19 +112,13 @@ export function Load({ q, children, rows = 3 }) {
       </div>
     );
   if (q.error && q.data === undefined)
-    return (
-      <div class="fail" role="alert">
-        <p>{t(q.error.message === 'offline' ? 'errOffline' : 'errServer')}</p>
-        <button type="button" class="btn" onClick={q.refresh}>
-          {t('retry')}
-        </button>
-      </div>
-    );
+    return <Fail q={q} />;
   return (
     <>
       {q.error && (
         <p class="stale" role="status">
-          {t('stale')}{' '}
+          {t(q.error.message === 'shape' ? 'staleShape' : 'stale')}{' '}
+          {q.error.message === 'shape' && <><Classic path={about(q.key).path} class="link" />{' '}</>}
           <button type="button" class="link" onClick={q.refresh}>
             {t('retry')}
           </button>

@@ -50,6 +50,12 @@ const T = {
   retry: ['თავიდან ცდა', 'Try again'],
   errOffline: ['პორტალს ვერ დავუკავშირდით. შეამოწმე ინტერნეტი და სცადე თავიდან.', "Can't reach the portal. Check your connection and try again."],
   errServer: ['პორტალმა მონაცემები ვერ დააბრუნა. სცადე თავიდან ან გახსენი ძველი პორტალი.', "The portal didn't return this data. Try again, or open the classic portal."],
+  errShape: ['პორტალმა ეს მონაცემები უცნობი სახით გამოგზავნა. შეცდომაში რომ არ შეგიყვანოს, აქ არ ვაჩვენებთ. ნახე ძველ პორტალში.', "The portal sent this in a form we don't recognise. It could be wrong, so it isn't shown here. Check the classic portal."],
+  unreadable: ['პორტალმა ნაწილი უცნობი სახით გამოგზავნა, ამიტომ ამ გვერდზე შეიძლება აკლდეს ან მოძველებული იყოს: {list}. ნახე ძველ პორტალში.', "The portal sent some data in a form we don't recognise, so this may be missing or out of date on this page: {list}. Check the classic portal."],
+  staleShape: ['პორტალმა ახალი მონაცემები უცნობი სახით გამოგზავნა. ნაჩვენებია ბოლოს შენახული.', "The portal sent new data in a form we don't recognise. Showing the last saved data."],
+  dataTimetable: ['ლექციების ცხრილი', 'Class timetable'],
+  dataRooms: ['აუდიტორიები', 'Rooms'],
+  dataDeadlines: ['სემესტრის ვადები', 'Semester dates'],
   stale: ['ნაჩვენებია ბოლოს შენახული მონაცემები.', 'Showing the last saved data.'],
   loading: ['იტვირთება', 'Loading'],
 

@@ -203,6 +203,7 @@ main > .split:not(:first-child) { margin-top: 24px; }
 .fail { padding: 24px; border-radius: 24px; background: var(--paper); box-shadow: var(--shadow); }
 .panel .fail { padding: 0; background: none; box-shadow: none; }
 .fail p { margin-bottom: 16px; max-width: 60ch; }
+.unreadable { margin-bottom: 24px; }
 .wait { display: grid; gap: 12px; }
 main > .wait { padding: 28px; border-radius: 24px; background: var(--paper); box-shadow: var(--shadow); }
 .wait i { height: 44px; border-radius: 12px; background: linear-gradient(90deg, var(--well) 40%, var(--line) 50%, var(--well) 60%) 100% 0 / 300% 100%; animation: sweep 1.5s ease-in-out calc(var(--i) * 90ms) infinite; }

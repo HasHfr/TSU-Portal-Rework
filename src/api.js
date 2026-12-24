@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'preact/hooks';
 import { currentUser } from './store.js';
 import { isClassic } from './boot.js';
+import { mismatch } from './shape.js';
 
 const CACHE = 'tp-cache:';
 const memory = new Map();
@@ -8,7 +9,15 @@ const inflight = new Map();
 const listeners = new Map();
 let ended = false; // set on sign-out, so late responses can't refill the cache
 
+// The message is one of: offline, expired, server, shape.
 export class ApiError extends Error {}
+
+// The portal answered, but not in the form we know. Showing it could be wrong or
+// look empty, so pages show a message with a link to the classic portal instead.
+export function unexpected(path, what) {
+  console.warn(`TSU portal rework: unexpected answer from ${path}. ${what}`);
+  return new ApiError('shape');
+}
 
 export function clearCache() {
   memory.clear();
@@ -50,8 +59,16 @@ export async function post(path, body = {}) {
   try {
     return JSON.parse(text);
   } catch {
-    throw new ApiError('server');
+    throw unexpected(path, 'It is not JSON');
   }
+}
+
+// Reads something and makes sure it has the shape we rely on (see shape.js).
+export async function ask(path, body, shape) {
+  const value = await post(path, body);
+  const what = mismatch(value, shape);
+  if (what) throw unexpected(path, what);
+  return value;
 }
 
 export async function signOut() {
@@ -145,5 +162,5 @@ export function useQuery(query) {
   }, [key]);
   const data = state.key === key && state.data !== undefined ? state.data : key ? peek(key)?.value : undefined;
   const error = state.key === key ? state.error : undefined;
-  return { data, error, at: query ? fetchedAt(query) : undefined, loading: data === undefined && !error, refresh: () => run(true) };
+  return { key, data, error, at: query ? fetchedAt(query) : undefined, loading: data === undefined && !error, refresh: () => run(true) };
 }

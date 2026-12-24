@@ -5,7 +5,7 @@ import { currentUser, read, write } from './store.js';
 import { langId, t } from './i18n.js';
 import { signOut, switchLanguage, useQuery } from './api.js';
 import { courses, imageUrl, programme, unread } from './queries.js';
-import { Classic, Dialog } from './ui.jsx';
+import { Classic, Dialog, Unreadable } from './ui.jsx';
 import { Segment, transition } from './motion.jsx';
 import { Alerts } from './alerts.jsx';
 import { COLOURS, facultyColour, hexOf, setLook, useLook } from './look.js';
@@ -220,7 +220,8 @@ function Palette({ onClose }) {
 // Pages already seen in this visit skip their long opening animation.
 const visited = new Set();
 
-export function Shell({ title, lede, band, tools, children, cover }) {
+// relies: queries the page uses without showing their failures itself.
+export function Shell({ title, lede, band, tools, children, cover, relies = [] }) {
   const route = useRoute();
   const [open, setOpen] = useState(null);
   const count = useQuery(unread).data ?? 0;
@@ -302,6 +303,7 @@ export function Shell({ title, lede, band, tools, children, cover }) {
         </div>
       </header>
       <main id="content" tabIndex={-1} class={opening ? 'first' : ''}>
+        <Unreadable of={relies} />
         {children}
       </main>
       <nav class="tabs" aria-label={t('menu')}>

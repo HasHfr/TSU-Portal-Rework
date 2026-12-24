@@ -232,12 +232,14 @@ export function Today() {
   const day = useDay(now);
   const mine = useQuery(courses);
   const mail = useQuery(unread).data;
-  const svc = useQuery(services).data;
+  const quizzes = useQuery(services);
+  const svc = quizzes.data;
   const board = useQuery(notices);
+  const relies = [useQuery(timetable), useQuery(exams), useQuery(rooms), board, quizzes];
   const archive = useArchive();
   const latest = (board.data ?? []).filter((n) => n.kind === 'news' && !archive.has(n)).slice(0, 3);
   return (
-    <Shell title={fmtDay(now)} lede={day.lede}>
+    <Shell title={fmtDay(now)} lede={day.lede} relies={relies}>
       {day.list?.length ? <DayTrack list={day.list} tree={day.tree} now={day.live ? now : null} label={day.label} /> : null}
       {svc?.quizzes > 0 && (
         <p class="panel notice-bar">

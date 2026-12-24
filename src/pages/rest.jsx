@@ -3,7 +3,7 @@ import { useQuery } from '../api.js';
 import { deadlines, imageUrl, notice, notices, profile, services } from '../queries.js';
 import { hasText, safeUrl } from '../html.js';
 import { fmtDate, monthShort, t } from '../i18n.js';
-import { Classic, FileLink, Html, Leaf, Load } from '../ui.jsx';
+import { Classic, Fail, FileLink, Html, Leaf, Load } from '../ui.jsx';
 import { still } from '../motion.jsx';
 import { Shell } from '../shell.jsx';
 import { useRoute } from '../router.jsx';
@@ -25,6 +25,7 @@ function NoticeItem({ n, focus, archive }) {
       <div>
         <h3>{n.title}</h3>
         {rich ? <Html html={full.data.html} /> : n.text && <Html html={n.text.replace(/&/g, '&amp;').replace(/</g, '&lt;')} />}
+        {full.error && !full.data && <Fail q={full} />}
         <div class="row">
           {!open && (
             <button type="button" class="link" onClick={() => setOpen(true)}>
@@ -98,7 +99,8 @@ export function Notices() {
 
 export function Services() {
   const q = useQuery(services);
-  const procs = useQuery(deadlines).data;
+  const dq = useQuery(deadlines);
+  const procs = dq.data;
   const reg = procs?.find((p) => p.type === 1);
   const now = new Date();
   const regText = (open) =>
@@ -115,7 +117,7 @@ export function Services() {
     </li>
   );
   return (
-    <Shell title={t('services')}>
+    <Shell title={t('services')} relies={[dq]}>
       <Load q={q} rows={4}>
         {(s) => {
           const soon = reg && new Date(reg.start) > now;

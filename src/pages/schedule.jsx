@@ -179,7 +179,8 @@ export function Schedule() {
   const eq = useQuery(exams);
   const pq = useQuery(deadlines);
   const mine = useQuery(courses);
-  const tree = useQuery(rooms).data;
+  const rq = useQuery(rooms);
+  const tree = rq.data;
   const period = term(pq.data);
   const slots = q.data ?? [];
   const list = (eq.data ?? []).map((e) => toExam(e, tree)).sort((a, b) => a.at - b.at);
@@ -222,6 +223,7 @@ export function Schedule() {
   return (
     <Shell
       title={t('schedule')}
+      relies={view === 'exams' ? [pq, rq, mine] : [eq, pq, rq]}
       lede={view === 'week' ? `${fmtDate(from)} – ${fmtDate(addDays(from, 6))}` : null}
       tools={
         <>

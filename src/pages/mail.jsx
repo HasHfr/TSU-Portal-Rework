@@ -4,7 +4,7 @@ import { load, useQuery } from '../api.js';
 import { mailbox, message, PAGE, unread } from '../queries.js';
 import { hasText } from '../html.js';
 import { fmtDate, fmtDay, t } from '../i18n.js';
-import { Classic, FileLink, Html, Load } from '../ui.jsx';
+import { Classic, Fail, FileLink, Html, Load } from '../ui.jsx';
 import { Segment } from '../motion.jsx';
 import { Shell } from '../shell.jsx';
 import { A, go, useRoute } from '../router.jsx';
@@ -69,9 +69,13 @@ export function MailPage() {
   const [text, setText] = useState('');
   const [more, setMore] = useState([]);
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(null);
   const first = useQuery(mailbox(dir, 0, Number(type) || null));
   const all = useQuery(mailbox(dir, 0));
-  useEffect(() => setMore([]), [dir, type]);
+  useEffect(() => {
+    setMore([]);
+    setFailed(null);
+  }, [dir, type]);
   useEffect(() => setType(''), [dir]);
   const items = [...(first.data?.items ?? []), ...more];
   const words = text.toLowerCase().split(/\s+/).filter(Boolean);
@@ -83,8 +87,9 @@ export function MailPage() {
   const base = sent ? '/mail?box=sent' : '/mail?box=in';
   const loadMore = () => {
     setBusy(true);
+    setFailed(null);
     load(mailbox(dir, items.length / PAGE, Number(type) || null))
-      .then((r) => setMore((x) => [...x, ...r.items]), () => {})
+      .then((r) => setMore((x) => [...x, ...r.items]), setFailed)
       .finally(() => setBusy(false));
   };
   return (
@@ -141,7 +146,8 @@ export function MailPage() {
                 ) : (
                   <p class="empty">{t('noMail')}</p>
                 )}
-                {items.length < d.count && (
+                {failed && <Fail q={{ key: 'mail', error: failed, refresh: loadMore }} />}
+                {!failed && items.length < d.count && (
                   <button type="button" class="btn" disabled={busy} onClick={loadMore}>
                     {t('loadMore')}
                   </button>
