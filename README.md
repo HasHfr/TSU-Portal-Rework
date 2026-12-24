@@ -5,9 +5,14 @@ A full redesign of the TSU student portal (uni.tsu.ge), shipped as one Violentmo
 ## Install
 
 1. Install [Violentmonkey](https://violentmonkey.github.io/).
-2. Run `npm start` and open http://127.0.0.1:8791/tsu-portal.user.js. Violentmonkey shows its install page.
-   Or create a new script in Violentmonkey and paste in `dist/tsu-portal.user.js`.
+2. Open [tsu-portal.user.js](https://raw.githubusercontent.com/HasHfr/TSU-Portal-Rework/main/dist/tsu-portal.user.js). Violentmonkey shows its install page. Press Install.
 3. Open https://uni.tsu.ge.
+
+## Update
+
+Violentmonkey looks for a new version by itself and installs it. To check right away, open the Violentmonkey dashboard and press the update button on TSU Portal Rework. Reload the portal afterwards.
+
+Versions before 2.6.0, and copies installed from `npm start`, may not know this address. Install once from the link above, over the old copy. Your tasks, targets, colour and alert settings stay, as long as you don't remove the script first.
 
 ## How it works
 
@@ -26,7 +31,9 @@ A full redesign of the TSU student portal (uni.tsu.ge), shipped as one Violentmo
 | `npm test` | Builds, then runs logic and browser tests against an imitation portal with invented data |
 | `npm run preview -- <folder>` | Saves a screenshot of every page |
 
-Raise `version` in `package.json` before each release. The API is documented in `docs/portal-map.md`.
+`npm start` offers the local build at http://127.0.0.1:8791/tsu-portal.user.js for trying it out before a release.
+
+To release, raise `version` in `package.json`, run `npm test`, and push `main` with the new `dist/tsu-portal.user.js`. Violentmonkey only updates when the version is higher. GitHub can take about five minutes to serve the new file. The API is documented in `docs/portal-map.md`.
 
 | File | Contents |
 |---|---|

@@ -2,12 +2,18 @@ import { build } from 'esbuild';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 
 const { version } = JSON.parse(await readFile('package.json', 'utf8'));
+// Violentmonkey compares @version at this address with the installed one.
+const home = 'https://github.com/HasHfr/TSU-Portal-Rework';
+const raw = 'https://raw.githubusercontent.com/HasHfr/TSU-Portal-Rework/main/dist/tsu-portal.user.js';
 const header = `// ==UserScript==
 // @name         TSU Portal Rework
 // @name:ka      თსუ პორტალი, ახალი დიზაინი
 // @namespace    tsu-portal-rework
 // @version      ${version}
 // @description  A full redesign of the TSU student portal: today view, week schedule, score rulers, grade planning, exam season, alerts, calendar and picture export and dark mode.
+// @homepageURL  ${home}
+// @updateURL    ${raw}
+// @downloadURL  ${raw}
 // @match        https://uni.tsu.ge/*
 // @run-at       document-start
 // @noframes

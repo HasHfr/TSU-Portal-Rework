@@ -2,8 +2,11 @@
 // @name         TSU Portal Rework
 // @name:ka      თსუ პორტალი, ახალი დიზაინი
 // @namespace    tsu-portal-rework
-// @version      2.5.0
+// @version      2.6.0
 // @description  A full redesign of the TSU student portal: today view, week schedule, score rulers, grade planning, exam season, alerts, calendar and picture export and dark mode.
+// @homepageURL  https://github.com/HasHfr/TSU-Portal-Rework
+// @updateURL    https://raw.githubusercontent.com/HasHfr/TSU-Portal-Rework/main/dist/tsu-portal.user.js
+// @downloadURL  https://raw.githubusercontent.com/HasHfr/TSU-Portal-Rework/main/dist/tsu-portal.user.js
 // @match        https://uni.tsu.ge/*
 // @run-at       document-start
 // @noframes

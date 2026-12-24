@@ -1,6 +1,6 @@
 {
   "name": "tsu-portal-rework",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "private": true,
   "type": "module",
   "description": "A full redesign of the TSU student portal (uni.tsu.ge), shipped as a Violentmonkey userscript.",
