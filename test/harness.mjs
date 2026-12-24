@@ -41,6 +41,7 @@ export async function open(browser, path, { width = 1280, height = 900, now = '2
       if (!fn) return route.fulfill({ status: 404, body: '' });
       const body = fn(route.request().postDataJSON());
       if (body?.status && body.fail) return route.fulfill({ status: body.status, body: '' });
+      if (body?.bytes) return route.fulfill({ headers: { 'content-type': 'application/octet-stream', 'content-disposition': 'attachment; filename=x' }, body: Buffer.from(body.bytes) });
       return body === null ? route.fulfill({ status: 204 }) : route.fulfill({ json: body });
     }
     if (url.pathname === '/main.js') return route.fulfill({ contentType: 'text/javascript', body: OLD_APP });

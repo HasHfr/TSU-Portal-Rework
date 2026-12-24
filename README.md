@@ -56,6 +56,7 @@ To release, raise `version` in `package.json`, describe the changes in `src/news
 | `src/welcome.jsx`, `src/guide.jsx` | The welcome screen; the tour, update message, thank-you letter and version status |
 | `src/news.js`, `src/version.js` | What each version changed, and which version is newest |
 | `src/settings.jsx` | Colour, language, theme and animation controls |
+| `src/pages/forecast.jsx`, `src/viewer.jsx` | The GPA forecast; files opened on top of the page |
 | `src/look.js` | The chosen colour and animation level, and every shade made from them |
 | `src/archive.jsx` | What counts as outdated, and the folds it goes into |
 | `src/sky.jsx`, `src/heavens.js` | The header scene: Tbilisi's sun, moon and season in the chosen colour |
@@ -87,6 +88,14 @@ Schedule, "Save as picture" downloads a PNG with every class of the regular week
 ### Unexpected portal data
 
 Every read in `src/queries.js` states the shape it relies on. If the portal changes a field, sends another type or sends no list where one belongs, the page says so and links to the matching classic page, and nothing from that answer is shown, saved or alerted. Data saved earlier stays visible with a note. An empty list or an empty field is still a normal answer. The browser console names the field that didn't fit, never its value.
+
+### GPA forecast
+
+Scores shows the GPA this semester is heading for, using the portal's own grade scale. The pace assumes you earn the same share of the remaining points as of those already graded. For the GPA you want, it tries every combination of grades and shows the one that needs the fewest points above that pace. It is an estimate: it doesn't know about retakes or the 21 points needed to sit a final. "All semesters" adds the courses you have already passed.
+
+### Files
+
+The portal sends every file as a download. The script fetches it, checks the first bytes, and shows PDFs and pictures in the browser's own viewer. Other files, such as Word, get a download button. Nothing is sent anywhere else.
 
 ### Exam season
 

@@ -124,7 +124,11 @@ test('unexpected portal data', { concurrency: 4 }, async (suite) => {
       odd = true;
       for (let n = 1; n <= 2; n++) {
         await page.clock.fastForward(10 * 60e3 + 31e3);
-        for (let i = 0; i < 100 && checks() < n + 1; i++) await page.waitForTimeout(50);
+        // A jump that lands while the previous check is finishing is skipped, so time keeps passing as it would.
+        for (let i = 1; i <= 100 && checks() < n + 1; i++) {
+          await page.waitForTimeout(50);
+          if (i % 10 === 0) await page.clock.fastForward(31e3);
+        }
       }
       await page.waitForTimeout(200);
       assert.ok(checks() >= 3, 'it did check again');

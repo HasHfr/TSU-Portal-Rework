@@ -63,6 +63,51 @@ export function outlook(course) {
   return { state: 'open', need: round(PASS - s.earned), ...s };
 }
 
+// Where the GPA is heading. "Pace" assumes the points still open go as well as those already graded.
+// A course without marks borrows the pace of the others. Null until something is graded.
+export function gpaForecast(now, past = []) {
+  const taken = now.filter((c) => c.credit > 0);
+  const graded = (c) => (c.comps ?? []).filter((k) => k.mark != null && k.max > 0 && ['class', 'midterm', 'final'].includes(k.kind));
+  const share = (list) => list.reduce((s, k) => s + k.mark, 0) / list.reduce((s, k) => s + k.max, 0);
+  const every = taken.flatMap(graded);
+  if (!every.length) return null;
+  const rows = taken.map((c) => {
+    const s = standing(c);
+    const max = c.comps?.length ? s.max : 100;
+    const own = graded(c);
+    const pace = own.length ? share(own) : share(every);
+    return { id: c.id, name: c.name, credit: c.credit, earned: s.earned, max: Math.floor(max), projected: round(Math.min(max, s.earned + (max - s.earned) * pace)) };
+  });
+  const done = past.filter((c) => c.credit > 0 && c.score >= PASS);
+  const gpa = (key) => average([...done, ...rows.map((r) => ({ credit: r.credit, score: r[key] }))]).gpa;
+  return { rows, done, low: gpa('earned'), pace: gpa('projected'), high: Math.max(gpa('max'), gpa('projected')), guessed: taken.some((c) => !graded(c).length) };
+}
+
+// The scores that reach a GPA with the fewest points above the current pace. Tries every
+// combination of grades, keeping only the cheapest way to each total. Null if out of reach.
+export function gpaPlan({ rows, done }, goal) {
+  const worth = (credit, gpa) => Math.round(credit * gpa * 100);
+  const credits = [...done, ...rows].reduce((s, r) => s + r.credit, 0);
+  const need = goal * credits * 100 - done.reduce((s, r) => s + worth(r.credit, gradeOf(r.score).gpa), 0);
+  let ways = new Map([[0, { cost: 0, picks: [] }]]);
+  for (const r of rows) {
+    const base = gradeOf(r.projected);
+    const options = [{ to: Math.round(r.projected), extra: 0, grade: base }];
+    for (const g of GRADES) if (g.gpa > base.gpa && g.min <= r.max) options.push({ to: g.min, extra: round(g.min - r.projected), grade: g });
+    const next = new Map();
+    for (const [sum, way] of ways)
+      for (const o of options) {
+        const total = sum + worth(r.credit, o.grade.gpa);
+        const cost = way.cost + o.extra + (o.extra ? 0.001 : 0); // between equals, change fewer courses
+        if (!(next.get(total)?.cost <= cost)) next.set(total, { cost, picks: [...way.picks, { id: r.id, name: r.name, projected: r.projected, to: o.to, extra: o.extra, letter: o.grade.letter }] });
+      }
+    ways = next;
+  }
+  let best = null;
+  for (const [sum, way] of ways) if (sum >= need - 0.01 && !(best?.cost <= way.cost)) best = way;
+  return best?.picks ?? null;
+}
+
 // Points needed on the final to reach a goal, given expected points from class work.
 export function neededOnFinal(course, goal, expectedClass) {
   const s = standing(course);

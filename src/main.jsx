@@ -9,6 +9,7 @@ import { applyLook, useLook } from './look.js';
 import { startWatch } from './watch.js';
 import { applyTheme } from './settings.jsx';
 import { Guide, useGuide } from './guide.jsx';
+import { Viewer } from './viewer.jsx';
 import { Welcome } from './welcome.jsx';
 import { Today } from './pages/today.jsx';
 import { Schedule } from './pages/schedule.jsx';
@@ -40,6 +41,7 @@ function App() {
       <Sky />
       {at === 'welcome' ? <Welcome /> : <Page />}
       <Guide />
+      <Viewer />
     </>
   );
 }

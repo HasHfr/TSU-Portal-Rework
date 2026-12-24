@@ -6,6 +6,7 @@ import { openClassic } from './boot.js';
 import { useQuery } from './api.js';
 import { about, courses, fileUrl, timetable } from './queries.js';
 import { still } from './motion.jsx';
+import { showFile } from './viewer.jsx';
 import { courseHues, look } from './look.js';
 
 export function useNow(every = 20000) {
@@ -60,9 +61,20 @@ export const Classic = ({ path, children, class: cls = 'btn' }) => (
   </button>
 );
 
-export const FileLink = ({ id, name }) => (
-  <a class="file" href={fileUrl(id)} target="_blank" rel="noopener">
-    {name}
+// Opens a file of the portal here. Ctrl, middle click and "save link as" still work as on any link.
+export const FileLink = ({ id, url = fileUrl(id), name, label = name, class: cls = 'file' }) => (
+  <a
+    class={cls}
+    href={url}
+    target="_blank"
+    rel="noopener"
+    onClick={(e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+      e.preventDefault();
+      showFile({ url, name });
+    }}
+  >
+    {label}
   </a>
 );
 

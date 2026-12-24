@@ -63,6 +63,21 @@ export async function post(path, body = {}) {
   }
 }
 
+// The portal's own file addresses, read as bytes instead of saved to disk.
+export async function getFile(url, signal) {
+  let res;
+  try {
+    res = await fetch(url, { redirect: 'manual', signal, headers: { Authorization: 'Bearer ' + (currentUser()?.token ?? '') } });
+  } catch {
+    throw new ApiError('offline');
+  }
+  // A web page here is an error or sign-in page, not a file.
+  if (!res.ok || /^text\/html/i.test(res.headers.get('content-type') ?? '')) throw new ApiError('server');
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  if (!bytes.length) throw new ApiError('server');
+  return bytes;
+}
+
 // Reads something and makes sure it has the shape we rely on (see shape.js).
 export async function ask(path, body, shape) {
   const value = await post(path, body);

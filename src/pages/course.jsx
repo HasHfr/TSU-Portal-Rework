@@ -3,6 +3,7 @@ import { useQuery } from '../api.js';
 import { breakdownOf, courses, exams, fileUrl, materialFile, materials, place, rooms, syllabus, timetable } from '../queries.js';
 import { clock, neededOnFinal, standing } from '../domain.js';
 import { dayName, fmtDate, fmtNum, t } from '../i18n.js';
+import { showFile } from '../viewer.jsx';
 import { Fail, FileLink, Load, Ruler, useHues } from '../ui.jsx';
 import { Count, Segment } from '../motion.jsx';
 import { safeUrl } from '../html.js';
@@ -79,15 +80,16 @@ function Materials({ course }) {
   const q = useQuery(materials(course));
   const [bad, setBad] = useState(null);
   const open = async (m) => {
-    // Open the tab during the click, or the browser blocks it.
-    const tab = window.open('', '_blank');
+    let tab;
     try {
       const f = await materialFile(m.id);
-      const url = f?.fileId ? fileUrl(f.fileId) : safeUrl(f?.fileLink ?? '');
-      if (!f?.fileId && !f?.fileLink) throw new Error();
-      tab.opener = null;
-      tab.location.replace(url);
+      const link = f?.fileId ? null : safeUrl(f?.fileLink ?? '');
+      if (!f?.fileId && !link) throw new Error();
       setBad(null);
+      if (f.fileId) return showFile({ url: fileUrl(f.fileId), name: m.name || m.type });
+      tab = window.open('', '_blank');
+      tab.opener = null;
+      tab.location.replace(link);
     } catch {
       tab?.close();
       setBad(m.id);
@@ -101,10 +103,13 @@ function Materials({ course }) {
           list.length ? (
             <ul class="plain">
               {list.map((m) => {
-                const direct = m.fileId?.length > 10 ? fileUrl(m.fileId) : m.link?.length > 10 ? safeUrl(m.link) : null;
+                const file = m.fileId?.length > 10;
+                const direct = !file && m.link?.length > 10 ? safeUrl(m.link) : null;
                 return (
                   <li key={m.id}>
-                    {direct ? (
+                    {file ? (
+                      <FileLink id={m.fileId} name={m.name || m.type || t('openLink')} class={null} />
+                    ) : direct ? (
                       <a href={direct} target="_blank" rel="noopener noreferrer">
                         {m.link?.includes('e-learning.tsu.ge') ? 'Moodle' : m.name || t('openLink')}
                       </a>

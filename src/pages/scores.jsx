@@ -3,8 +3,9 @@ import { useQuery } from '../api.js';
 import { courses } from '../queries.js';
 import { average, gradeOf, outlook, PASS } from '../domain.js';
 import { fmtNum, t } from '../i18n.js';
-import { Legend, Load, Ruler, Swatch, useHues } from '../ui.jsx';
-import { Count } from '../motion.jsx';
+import { Forecast } from './forecast.jsx';
+import { FileLink, Legend, Load, Ruler, Swatch, useHues } from '../ui.jsx';
+import { Count, still } from '../motion.jsx';
 import { Shell } from '../shell.jsx';
 import { A } from '../router.jsx';
 import { read, studentKey, write } from '../store.js';
@@ -106,8 +107,11 @@ function usePlan(list) {
   }
   return {
     goals,
-    set: (id, v) => {
-      const next = { ...saved, [id]: v };
+    set(id, v) {
+      this.setAll({ [id]: v });
+    },
+    setAll: (more) => {
+      const next = { ...saved, ...more };
       write(key, next);
       setSaved(next);
     },
@@ -159,7 +163,8 @@ export function Scores() {
   const past = all.filter((c) => !c.current);
   const [planning, setPlanning] = useState(false);
   const plan = usePlan(now);
-  const total = average(past.filter((c) => c.score >= PASS));
+  const passed = past.filter((c) => c.score >= PASS);
+  const total = average(passed);
   const target = planning ? average(now.map((c) => ({ credit: c.credit, score: plan.goals[c.id] }))) : null;
   const graded = now.flatMap((c) => c.comps ?? []).filter((k) => k.mark != null && ['class', 'midterm', 'final'].includes(k.kind));
   const shown = target ?? total;
@@ -174,9 +179,7 @@ export function Scores() {
               {t(planning ? 'planOn' : 'planGrades')}
             </button>
           )}
-          <a class="btn" href="/api/Card/StudentCardPrint" target="_blank" rel="noopener">
-            {t('semesterCard')}
-          </a>
+          <FileLink class="btn" url="/api/Card/StudentCardPrint" name={t('transcript')} label={t('semesterCard')} />
         </>
       }
       band={
@@ -201,6 +204,14 @@ export function Scores() {
                 <Count value={shown.credits} />
               </dd>
             </div>
+            {target && total && (
+              <div>
+                <dt>{t('gpaAll')}</dt>
+                <dd>
+                  <Count value={average([...passed, ...now.map((c) => ({ credit: c.credit, score: plan.goals[c.id] }))]).gpa} digits={2} />
+                </dd>
+              </div>
+            )}
           </dl>
         )
       }
@@ -215,6 +226,17 @@ export function Scores() {
               </div>
               <CourseList list={now} plan={planning ? plan : null} />
             </section>
+            {now.length > 0 && (
+              <Forecast
+                now={now}
+                past={passed}
+                onPlan={(goals) => {
+                  plan.setAll(goals);
+                  setPlanning(true);
+                  scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' });
+                }}
+              />
+            )}
             <Past list={past} />
           </>
         )}

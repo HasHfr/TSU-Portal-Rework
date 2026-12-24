@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { average, calendar, classesOn, easter, gradeOf, holiday, iso, lanes, neededOnFinal, newMarks, nextClassDay, outlook, snapshot, standing, weekPlan } from '../src/domain.js';
+import { average, calendar, classesOn, easter, gradeOf, holiday, iso, lanes, neededOnFinal, newMarks, nextClassDay, outlook, snapshot, standing, weekPlan, gpaForecast, gpaPlan } from '../src/domain.js';
 import { moonPhase, sun } from '../src/heavens.js';
 
 const comp = (id, kind, max, mark = null) => ({ id, name: 'c' + id, kind, max, mark });
@@ -85,4 +85,37 @@ test('the sky follows Tbilisi time', () => {
   assert.ok(at('2026-06-21T20:30:00').up && !at('2026-06-21T20:50:00').up, 'summer sunset is about 20:40');
   assert.ok(Math.abs(at('2026-06-21T13:03:00').along - 0.5) < 0.02);
   assert.ok(Math.abs(moonPhase(new Date('2026-12-24T01:28:00Z')) - 0.5) < 0.03, 'full moon on 24 December 2026');
+});
+
+const C = (id, credit, score, comps, current = true) => ({ id, name: 'c' + id, credit, score, current, comps: comps.map(([kind, max, mark], k) => ({ id: k, kind, max, mark })) });
+test('GPA forecast: pace, range and courses without marks', () => {
+  const a = C(1, 5, 30, [['midterm', 40, 30], ['class', 20, null], ['final', 40, null]]); // 75% so far
+  const b = C(2, 5, 0, [['midterm', 60, null], ['final', 40, null]]);
+  const f = gpaForecast([a, b]);
+  assert.deepEqual(f.rows.map((r) => [r.projected, r.max]), [[75, 90], [75, 100]]);
+  assert.deepEqual([f.low, f.pace, f.high, f.guessed], [0, 2, 3.5, true]);
+  assert.equal(gpaForecast([a, b], [C(9, 10, 95, [], false), C(8, 10, 30, [], false)]).pace, 3, 'passed courses count, failed ones do not');
+  assert.equal(gpaForecast([b]), null, 'nothing graded yet');
+  assert.equal(gpaForecast([]), null);
+});
+test('GPA plan is the cheapest of all combinations', () => {
+  const list = [C(1, 5, 23, [['midterm', 30, 23], ['final', 70, null]]), C(2, 6, 12, [['midterm', 30, 12], ['final', 70, null]]), C(3, 3, 57, [['class', 60, 57], ['final', 40, null]]), C(4, 5, 20, [['class', 40, 20], ['final', 60, null]])];
+  const past = [C(9, 10, 72, [], false)];
+  const f = gpaForecast(list, past);
+  const bands = [91, 81, 71, 61, 51, 41, 0];
+  for (let goal = 0; goal <= f.high; goal += 0.05) {
+    // The slow way: every combination.
+    let least = Infinity;
+    const walk = (i, extra, rows) => {
+      if (i === f.rows.length) return void (average([...past, ...rows]).gpa >= goal - 1e-6 && (least = Math.min(least, extra)));
+      const r = f.rows[i];
+      walk(i + 1, extra, [...rows, { credit: r.credit, score: r.projected }]);
+      for (const g of bands) if (g > r.projected && g <= r.max) walk(i + 1, extra + g - r.projected, [...rows, { credit: r.credit, score: g }]);
+    };
+    walk(0, 0, []);
+    const plan = gpaPlan(f, goal);
+    assert.ok(Math.abs(plan.reduce((s, p) => s + p.extra, 0) - least) < 0.1, `goal ${goal}`);
+    assert.ok(average([...past, ...plan.map((p, i) => ({ credit: f.rows[i].credit, score: p.to }))]).gpa >= goal - 1e-6, `reaches ${goal}`);
+  }
+  assert.equal(gpaPlan(f, 4), null, 'out of reach');
 });

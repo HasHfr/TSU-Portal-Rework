@@ -1,6 +1,10 @@
 // What each version changed, newest first, as [Georgian, English]. Shown once after
 // an update. Every release needs an entry here; a test checks it.
 export const NEWS = [
+  ['2.8.0', [
+    ['GPA პროგნოზი ქულების გვერდზე: სად მიდიხარ და რომელ საგნებში გჭირდება მეტი', 'A GPA forecast on the Scores page: where you are heading and which courses need more'],
+    ['PDF ფაილები, მაგალითად სილაბუსი, პორტალშივე იხსნება', 'PDF files, such as a syllabus, open inside the portal'],
+  ]],
   ['2.7.0', [
     ['ახალი მისასალმებელი გვერდი: ენა, თემა, ფერი და შეტყობინებები ერთ ადგილას', 'A welcome screen for choosing language, theme, colour and alerts'],
     ['მოკლე ტური ახალ პორტალში. ნებისმიერ დროს შეგიძლია მენიუდან გაუშვა', 'A short tour of the portal, which you can start from the menu any time'],

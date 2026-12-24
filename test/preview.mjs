@@ -39,6 +39,7 @@ shots.push(
   ['about-m', '/', { ...P, height: 1500, click: '.me' }], ['about-new-en', '/', { lang: 2, height: 1300, published: '9.0.0', click: '.me' }],
   ...[0, 1, 2, 3, 4, 5, 6].flatMap((n) => [['t' + n, '/', { view: true, click: ['.me', '.about-links button:nth-child(2)', ...Array(n).fill('.tour .btn.main')] }], [`t${n}-m`, '/', { ...P, lang: n % 2 ? 1 : 2, dark: n > 3, view: true, click: ['.me', '.about-links button:nth-child(2)', ...Array(n).fill('.tour .btn.main')] }]]),
 );
+shots.push(['fc', '/card', { click: '.forecast .segment button' }], ['fc-m', '/card', P], ['fc-dark-en', '/card', { dark: true, lang: 2, settings: { colour: 'violet', '1:gpaGoal': 2.75 } }], ['fc-m-dark', '/card', { ...P, dark: true, settings: { colour: 'orange' } }], ['fc-320', '/card', { width: 320, height: 640, lang: 2 }]);
 const only = process.argv[3]?.split(',');
 const browser = await launch();
 const queue = shots.filter(([n]) => !only || only.includes(n));

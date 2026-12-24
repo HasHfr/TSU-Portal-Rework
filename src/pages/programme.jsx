@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'preact/hooks';
 import { useQuery } from '../api.js';
-import { courses, fileUrl, programme, syllabus } from '../queries.js';
+import { courses, programme, syllabus } from '../queries.js';
 import { load } from '../api.js';
 import { t } from '../i18n.js';
-import { Classic, Fail, Load } from '../ui.jsx';
+import { Classic, Fail, FileLink, Load } from '../ui.jsx';
 import { Shell } from '../shell.jsx';
 import { useRoute } from '../router.jsx';
 import { currentUser } from '../store.js';
@@ -15,7 +15,7 @@ function SyllabusButton({ id }) {
   const [state, set] = useState(null);
   const open = () => load(syllabus(id)).then(set, (error) => set({ error }));
   if (state?.error) return <Fail q={{ key: 'syllabus', error: state.error, refresh: open }} />;
-  if (state?.length) return state.map((d) => <a key={d.id} href={fileUrl(d.id)} target="_blank" rel="noopener">{d.name}</a>);
+  if (state?.length) return state.map((d) => <FileLink key={d.id} id={d.id} name={d.name} />);
   if (state) return <small>{t('noSyllabus')}</small>;
   return (
     <button type="button" class="link" onClick={open}>
