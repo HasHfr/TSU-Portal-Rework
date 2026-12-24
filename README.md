@@ -4,9 +4,14 @@ A full redesign of the TSU student portal (uni.tsu.ge), shipped as one Violentmo
 
 ## Install
 
+Step-by-step guide with pictures, in Georgian and English: https://hashfr.github.io/TSU-Portal-Rework/
+
+In short:
+
 1. Install [Violentmonkey](https://violentmonkey.github.io/).
-2. Open [tsu-portal.user.js](https://raw.githubusercontent.com/HasHfr/TSU-Portal-Rework/main/dist/tsu-portal.user.js). Violentmonkey shows its install page. Press Install.
-3. Open https://uni.tsu.ge.
+2. In Chrome and Edge, open the extension's details and turn on Allow User Scripts.
+3. Open [tsu-portal.user.js](https://raw.githubusercontent.com/HasHfr/TSU-Portal-Rework/main/dist/tsu-portal.user.js). Violentmonkey shows its install page. Press Install.
+4. Open https://uni.tsu.ge.
 
 ## Update
 
@@ -29,6 +34,7 @@ Versions before 2.6.0, and copies installed from `npm start`, may not know this 
 | `npm install` | Gets the build tools |
 | `npm run build` | Writes `dist/tsu-portal.user.js` |
 | `npm test` | Builds, then runs logic and browser tests against an imitation portal with invented data |
+| `npm run site` | Redraws the portal pictures on the install page, with invented data |
 | `npm run preview -- <folder>` | Saves a screenshot of every page |
 
 `npm start` offers the local build at http://127.0.0.1:8791/tsu-portal.user.js for trying it out before a release.
@@ -37,6 +43,7 @@ To release, raise `version` in `package.json`, describe the changes in `src/news
 
 | File | Contents |
 |---|---|
+| `docs/index.html`, `docs/install/` | The install page, served by GitHub Pages from `docs/` |
 | `src/boot.js` | Taking over the page, sign-in styling, classic mode |
 | `src/queries.js` | Every portal call and how its data is cleaned up |
 | `src/shape.js` | Checks that a portal answer has the fields and types the pages rely on. No browser needed |

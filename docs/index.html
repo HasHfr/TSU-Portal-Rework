@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>თსუ-ის პორტალი, ახალი დიზაინით</title>
+<meta name="description" content="როგორ დააყენო თსუ-ის პორტალის ახალი დიზაინი. How to install the redesigned TSU portal.">
+<meta name="theme-color" content="#1b2c4d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4f87'/%3E%3Ccircle cx='16' cy='17' r='7' fill='%23f7bb3b'/%3E%3Cpath d='M0 22q8-5 16 0t16 0v10H0z' fill='%23123357'/%3E%3C/svg%3E">
+<link rel="preload" href="install/serif-georgian.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="install/page.css">
+</head>
+<body>
+<div class="scene">
+  <svg class="hills" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true">
+    <path class="far" d="M0 60q180-56 360 0t360 0 360 0 360 0V200H0Z"/>
+    <path class="near" d="M0 84q240-44 480 0t480 0 480 0V200H0Z"/>
+  </svg>
+  <header>
+    <b data-t="brand"></b>
+    <a href="https://github.com/HasHfr/TSU-Portal-Rework" target="_blank" rel="noopener">GitHub</a>
+    <button type="button" id="lang"></button>
+  </header>
+  <main>
+    <section class="words" id="words" aria-live="polite"></section>
+    <figure id="figure"></figure>
+  </main>
+  <nav class="route" id="route"></nav>
+</div>
+<section class="help" id="help"></section>
+<noscript>
+  <ol>
+    <li><a href="https://violentmonkey.github.io/get-it/">Violentmonkey</a></li>
+    <li>Chrome, Edge: Allow User Scripts</li>
+    <li><a href="https://raw.githubusercontent.com/HasHfr/TSU-Portal-Rework/main/dist/tsu-portal.user.js">TSU Portal Rework</a></li>
+    <li><a href="https://uni.tsu.ge">uni.tsu.ge</a></li>
+  </ol>
+</noscript>
+<script src="install/page.js"></script>
+</body>
+</html>
